@@ -1,139 +1,335 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr" class="light">
 <head>
   <meta charset="UTF-8">
-  <title>MikroTik Fleet Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UP IT — MikroTik Fleet Manager</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              200: '#fecdd3',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+              800: '#9f1239',
+              900: '#881337',
+            }
+          }
+        }
+      }
+    }
+  </script>
   <style>
-    .terminal-scroll::-webkit-scrollbar { width: 6px; }
-    .terminal-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .terminal-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+    .terminal-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
-  <div class="max-w-7xl mx-auto p-6">
-    <header class="flex justify-between items-center mb-8 border-b border-slate-800 pb-4">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-white flex items-center gap-3">
-          <span>MikroTik Fleet Manager</span>
-          <span class="text-xs bg-emerald-950 text-emerald-400 border border-emerald-800 px-2 py-0.5 rounded-full font-mono">REST v7</span>
-        </h1>
-        <p class="text-sm text-slate-400 mt-1">Supervision de parc & exécution directe synchronisée NetBox</p>
+<body class="min-h-screen antialiased flex flex-col selection:bg-brand-600 selection:text-white">
+
+  <!-- Top Navigation Bar 100% Rouge Plein UP IT -->
+  <header class="bg-gradient-to-r from-brand-700 via-brand-600 to-rose-600 text-white sticky top-0 z-40 shadow-lg border-b border-brand-800">
+    <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+      
+      <!-- Logo UP IT sur badge blanc + Titre -->
+      <div class="flex items-center gap-5">
+        <a href="/" class="flex items-center gap-4 group">
+          <div class="bg-white px-3 py-1.5 rounded-xl shadow-md border border-white/20 group-hover:scale-105 transition-transform duration-200">
+            <img src="data:image/png;base64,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" alt="UP IT" class="h-9 w-auto object-contain">
+          </div>
+          <div class="h-8 w-[1px] bg-white/25"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-black text-lg tracking-tight text-white drop-shadow-sm">MikroTik Fleet Manager</span>
+              <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider rounded-md bg-black/25 text-white border border-white/20">Worker v2</span>
+            </div>
+            <p class="text-[11px] text-brand-100 font-medium">Plateforme d'exécution RouterOS v7 &bull; Réception via outil interne</p>
+          </div>
+        </a>
       </div>
-      <button onclick="fetchDevices()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded font-medium text-sm transition flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-        Actualiser NetBox
-      </button>
-    </header>
 
-    <div class="bg-slate-900 border border-slate-800 rounded-lg overflow-hidden shadow-xl">
-      <table class="w-full text-left text-sm">
-        <thead class="bg-slate-800/60 text-slate-400 uppercase text-xs">
-          <tr>
-            <th class="p-4">Équipement</th>
-            <th class="p-4">Site</th>
-            <th class="p-4">IP Management</th>
-            <th class="p-4">Modèle</th>
-            <th class="p-4">Version ROS</th>
-            <th class="p-4">Firmware Actuel / Dispo</th>
-            <th class="p-4 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody id="devices-table" class="divide-y divide-slate-800">
-          <tr>
-            <td colspan="7" class="p-6 text-center text-slate-500">Chargement de l'inventaire NetBox...</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+      <!-- Contrôles Header : Intervalle Inform & Actions -->
+      <div class="flex items-center gap-4">
+        
+        <!-- Bloc Réglage Intervalle Inform (TR-069 like) -->
+        <div class="bg-black/20 border border-white/20 rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-inner">
+          <label for="inform-input" class="text-[11px] font-bold uppercase tracking-wider text-brand-100 whitespace-nowrap">Inform :</label>
+          <div class="relative">
+            <input 
+              id="inform-input" 
+              type="text" 
+              placeholder="ex: 1h, 30m, 01:00:00" 
+              title="Syntaxe supportée : 1h, 30m, 45s, 01:00:00" 
+              class="w-24 bg-white/10 hover:bg-white/20 focus:bg-white text-white focus:text-slate-900 border border-white/30 focus:border-white rounded-lg px-2 py-1 text-xs mono font-bold focus:outline-none transition placeholder:text-brand-200/60"
+            >
+          </div>
+          <button onclick="saveInformInterval()" title="Enregistrer l'intervalle" class="px-2 py-1 bg-white/20 hover:bg-white text-white hover:text-brand-700 rounded-lg text-xs font-bold transition">
+            OK
+          </button>
+        </div>
 
-  <div id="drawer" class="fixed inset-y-0 right-0 w-full max-w-xl bg-slate-900 border-l border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col z-50">
-    <div class="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/90">
-      <div>
-        <h2 id="drawer-title" class="text-lg font-bold text-white">Routeur</h2>
-        <p id="drawer-ip" class="text-xs font-mono text-slate-400">IP: -</p>
+        <button onclick="fetchDevices()" class="px-4 py-2 rounded-xl bg-white hover:bg-brand-50 text-brand-700 font-extrabold text-xs transition flex items-center gap-2 shadow-md active:scale-95 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 text-brand-700 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Actualiser
+        </button>
       </div>
-      <button onclick="closeDrawer()" class="text-slate-400 hover:text-white p-2">✕</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-6 py-8 flex-1 w-full space-y-6">
+
+    <!-- KPI / Métriques rapides -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border-l-4 border-l-brand-600 border border-slate-200 shadow-sm">
+        <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Total Routeurs</p>
+        <h3 id="stat-total" class="text-3xl font-black text-slate-900 mt-1">0</h3>
+        <p class="mt-2 text-[11px] text-slate-500 font-medium">Flotte déclarée</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 shadow-sm">
+        <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Équipements Actifs</p>
+        <h3 id="stat-active" class="text-3xl font-black text-emerald-600 mt-1">0</h3>
+        <p class="mt-2 text-[11px] text-slate-500 font-medium">Inform reçu dans les délais</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border-l-4 border-l-slate-400 border border-slate-200 shadow-sm">
+        <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Équipements Inactifs</p>
+        <h3 id="stat-inactive" class="text-3xl font-black text-slate-500 mt-1">0</h3>
+        <p class="mt-2 text-[11px] text-slate-500 font-medium">Hors ligne ou délai dépassé</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border-l-4 border-l-brand-600 border border-slate-200 shadow-sm">
+        <p class="text-[11px] uppercase tracking-wider font-bold text-slate-400">Cadence Inform</p>
+        <h3 id="stat-interval" class="text-2xl font-bold text-brand-700 mt-1 mono">1h</h3>
+        <p class="mt-2 text-[11px] text-slate-500 font-medium">Fréquence du heartbeat</p>
+      </div>
     </div>
 
-    <div class="p-4 flex-1 flex flex-col gap-4 overflow-y-auto">
+    <!-- Inventory Table Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Parc d'équipements & Statut des Heartbeats</h2>
+          <p class="text-xs text-slate-500">Supervision en direct de la joignabilité et des remonnées périodiques</p>
+        </div>
+        <button onclick="openScriptGenerator()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 font-semibold border border-slate-200 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          Générer script RouterOS
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-50 text-slate-500 uppercase text-[11px] tracking-wider border-b border-slate-200 font-semibold">
+            <tr>
+              <th class="py-4 px-6">État</th>
+              <th class="py-4 px-6">Routeur</th>
+              <th class="py-4 px-6">Site</th>
+              <th class="py-4 px-6">IP Management</th>
+              <th class="py-4 px-6">Modèle</th>
+              <th class="py-4 px-6">Version ROS</th>
+              <th class="py-4 px-6">Dernier Contact</th>
+              <th class="py-4 px-6 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="devices-table" class="divide-y divide-slate-100">
+            <tr><td colspan="8" class="py-10 text-center text-slate-400">Chargement de la flotte...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- Side Drawer (Manager / CLI / Reports) -->
+  <div id="drawer" class="fixed inset-y-0 right-0 w-full max-w-xl bg-white border-l border-slate-200 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col z-50">
+    <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
       <div>
-        <label class="text-xs uppercase text-slate-400 font-semibold mb-2 block">Actions Rapides</label>
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="sendQuickAction('check-update')" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded text-xs text-slate-200">Check Updates</button>
-          <button onclick="sendQuickAction('upgrade-firmware')" class="p-2 bg-amber-950/40 hover:bg-amber-900/60 border border-amber-800 rounded text-xs text-amber-300">Upgrade BIOS</button>
-          <button onclick="sendQuickAction('reboot')" class="p-2 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800 rounded text-xs text-rose-300">Reboot</button>
+        <h2 id="drawer-title" class="text-base font-bold text-slate-900 flex items-center gap-2">Routeur</h2>
+        <p id="drawer-ip" class="text-xs mono text-brand-600 font-semibold mt-0.5">IP: -</p>
+      </div>
+      <button onclick="closeDrawer()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-200 transition">✕</button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="flex border-b border-slate-200 text-xs font-semibold bg-white">
+      <button onclick="switchTab('provision')" id="tab-btn-provision" class="flex-1 py-3 border-b-2 border-brand-600 text-brand-600 font-bold">Push Config</button>
+      <button onclick="switchTab('reports')" id="tab-btn-reports" class="flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900">Rapports & Logs</button>
+      <button onclick="switchTab('cli')" id="tab-btn-cli" class="flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900">Terminal CLI</button>
+    </div>
+
+    <div class="p-6 flex-1 flex flex-col gap-4 overflow-y-auto bg-slate-50/50">
+      <!-- Tab 1: Déploiement Config -->
+      <div id="tab-provision" class="flex-1 flex flex-col gap-3">
+        <div>
+          <label class="text-xs uppercase tracking-wider text-slate-600 font-bold block mb-1">Script RouterOS CLI à injecter</label>
+          <p class="text-[11px] text-slate-500 mb-2">Exécuté directement via un script éphémère sur le routeur cible.</p>
+        </div>
+        <textarea id="provision-script" rows="10" placeholder="/interface bridge add name=bridge-lan&#10;/ip address add address=192.168.100.1/24 interface=bridge-lan" class="w-full bg-white border border-slate-200 rounded-xl p-3.5 mono text-xs text-slate-800 focus:outline-none focus:border-brand-600 terminal-scroll shadow-sm"></textarea>
+        <button onclick="sendProvision()" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 font-bold text-sm rounded-xl transition text-white shadow-md shadow-brand-600/20 active:scale-95">Pousser la configuration</button>
+        <div id="provision-result" class="bg-white border border-slate-200 rounded-xl p-3.5 text-xs mono text-slate-700 min-h-[90px] whitespace-pre-wrap shadow-sm">En attente de déploiement...</div>
+      </div>
+
+      <!-- Tab 2: Rapports -->
+      <div id="tab-reports" class="flex-1 flex flex-col gap-3 hidden">
+        <label class="text-xs uppercase tracking-wider text-slate-600 font-bold">Historique des exécutions</label>
+        <div id="reports-list" class="space-y-2.5 overflow-y-auto terminal-scroll flex-1">
+          <p class="text-slate-400 text-xs">Chargement...</p>
         </div>
       </div>
 
-      <div class="flex-1 flex flex-col">
-        <label class="text-xs uppercase text-slate-400 font-semibold mb-2 block">Terminal de sortie</label>
-        <div id="console-output" class="flex-1 bg-black/80 border border-slate-800 rounded p-3 font-mono text-xs text-slate-300 overflow-y-auto terminal-scroll whitespace-pre-wrap">Prêt.</div>
-      </div>
-
-      <div>
-        <label class="text-xs uppercase text-slate-400 font-semibold mb-2 block">Commande CLI personnalisée</label>
+      <!-- Tab 3: Terminal CLI -->
+      <div id="tab-cli" class="flex-1 flex flex-col gap-3 hidden">
+        <div id="console-output" class="flex-1 bg-slate-900 border border-slate-800 rounded-xl p-3.5 mono text-xs text-slate-100 overflow-y-auto terminal-scroll whitespace-pre-wrap min-h-[260px]">Prêt.</div>
         <form onsubmit="handleExecute(event)" class="flex gap-2">
-          <input id="cmd-input" type="text" placeholder="/ip address print" class="flex-1 bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-blue-500">
-          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded text-sm font-medium">Envoyer</button>
+          <input id="cmd-input" type="text" placeholder="/system resource print" class="flex-1 bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs mono text-slate-800 focus:outline-none focus:border-brand-600 shadow-sm">
+          <button type="submit" class="px-5 py-2 bg-brand-600 hover:bg-brand-700 rounded-xl text-xs font-bold text-white shadow-sm">Envoyer</button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Générateur de Script Scheduler RouterOS -->
+  <div id="script-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Script RouterOS "Inform / Heartbeat"</h3>
+          <p class="text-xs text-slate-500">À coller dans le Terminal RouterOS pour que le routeur remonte son état automatiquement</p>
+        </div>
+        <button onclick="closeScriptModal()" class="text-slate-400 hover:text-slate-700 p-1">✕</button>
+      </div>
+      <div>
+        <p class="text-xs text-slate-600 mb-2">Intervalle actuel : <span id="modal-current-interval" class="font-bold text-brand-600 mono">1h</span></p>
+        <pre id="routeros-script-box" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs mono overflow-x-auto whitespace-pre-wrap terminal-scroll border border-slate-800"></pre>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="copyScript()" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold transition shadow-sm">Copier le script</button>
+        <button onclick="closeScriptModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">Fermer</button>
       </div>
     </div>
   </div>
 
   <script>
     let activeDevice = null;
+    let currentInformInterval = "1h";
+
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings/inform-interval');
+        const data = await res.json();
+        currentInformInterval = data.interval || "1h";
+        document.getElementById('inform-input').value = currentInformInterval;
+        document.getElementById('stat-interval').innerText = currentInformInterval;
+      } catch (e) {
+        console.error("Erreur chargement settings:", e);
+      }
+    }
+
+    async function saveInformInterval() {
+      const input = document.getElementById('inform-input');
+      const val = input.value.trim();
+      if (!val) return;
+      try {
+        const res = await fetch('/api/settings/inform-interval', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ interval: val })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          currentInformInterval = data.interval;
+          document.getElementById('stat-interval').innerText = currentInformInterval;
+          alert(`Intervalle d'Inform mis à jour avec succès : ${currentInformInterval}`);
+        } else {
+          alert(`Erreur : ${data.detail || 'Format invalide'}`);
+        }
+      } catch (err) {
+        alert("Erreur réseau lors de la mise à jour");
+      }
+    }
 
     async function fetchDevices() {
       const tbody = document.getElementById('devices-table');
-      tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-500">Interrogation de NetBox...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Chargement...</td></tr>';
       try {
         const res = await fetch('/api/devices');
         const data = await res.json();
         
+        let activeCount = 0;
+        let inactiveCount = 0;
+
         if (!data.devices || data.devices.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-500">Aucun routeur actif trouvé dans NetBox.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Aucun routeur enregistré pour le moment.</td></tr>';
+          document.getElementById('stat-total').innerText = "0";
+          document.getElementById('stat-active').innerText = "0";
+          document.getElementById('stat-inactive').innerText = "0";
           return;
         }
 
         tbody.innerHTML = '';
         data.devices.forEach(dev => {
+          const isActive = dev.status === "actif";
+          if (isActive) activeCount++; else inactiveCount++;
+
           const row = document.createElement('tr');
-          row.className = "hover:bg-slate-800/40 transition";
+          row.className = "hover:bg-slate-50/80 transition";
           row.innerHTML = `
-            <td class="p-4 font-semibold text-white">${dev.name}</td>
-            <td class="p-4 text-slate-400">${dev.site}</td>
-            <td class="p-4 font-mono text-slate-300">${dev.ip || '<span class="text-slate-600">Aucune</span>'}</td>
-            <td class="p-4 text-slate-400">${dev.model}</td>
-            <td class="p-4 font-mono" id="ros-${dev.id}">-</td>
-            <td class="p-4 font-mono text-xs" id="fw-${dev.id}">-</td>
-            <td class="p-4 text-right space-x-2">
-              <button onclick="auditDevice('${dev.ip}', '${dev.id}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs border border-slate-700">Audit</button>
-              <button onclick="openDrawer('${dev.name}', '${dev.ip}')" class="px-2.5 py-1 bg-blue-950 hover:bg-blue-900 text-blue-300 rounded text-xs border border-blue-800">Console</button>
+            <td class="py-4 px-6">
+              ${isActive 
+                ? '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Actif</span>' 
+                : '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Inactif</span>'
+              }
+            </td>
+            <td class="py-4 px-6 font-bold text-slate-900">${dev.name}</td>
+            <td class="py-4 px-6 text-slate-500 text-xs">${dev.site}</td>
+            <td class="py-4 px-6 mono text-xs text-brand-600 font-semibold">${dev.ip}</td>
+            <td class="py-4 px-6 text-slate-600 text-xs">${dev.model}</td>
+            <td class="py-4 px-6 mono text-xs font-semibold" id="ros-${dev.id}">${dev.ros_version}</td>
+            <td class="py-4 px-6 mono text-xs text-slate-600 font-medium whitespace-nowrap">${dev.last_seen}</td>
+            <td class="py-4 px-6 text-right space-x-2 whitespace-nowrap">
+              <button onclick="auditDevice('${dev.ip}', '${dev.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 text-xs font-semibold text-slate-700 border border-slate-200 transition">Audit</button>
+              <button onclick="openDrawer('${dev.name}', '${dev.ip}')" class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition shadow-sm">Gérer</button>
             </td>
           `;
           tbody.appendChild(row);
         });
+
+        document.getElementById('stat-total').innerText = data.count || 0;
+        document.getElementById('stat-active').innerText = activeCount;
+        document.getElementById('stat-inactive').innerText = inactiveCount;
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-rose-400">Erreur NetBox: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-rose-500">Erreur : ${err.message}</td></tr>`;
       }
     }
 
     async function auditDevice(ip, id) {
-      if (!ip || ip === 'null') return;
       const rosEl = document.getElementById(`ros-${id}`);
-      const fwEl = document.getElementById(`fw-${id}`);
-      rosEl.innerHTML = '<span class="text-blue-400 animate-pulse">Audit...</span>';
+      rosEl.innerHTML = '<span class="text-brand-600 animate-pulse font-semibold">Audit...</span>';
       
       try {
         const res = await fetch(`/api/devices/${ip}/status`);
         const data = await res.json();
         if (data.online) {
-          rosEl.innerHTML = `<span class="text-emerald-400 font-bold">${data.ros_version}</span>`;
-          fwEl.innerHTML = `<span class="text-slate-300">${data.current_firmware || 'N/A'}</span> / <span class="text-amber-400">${data.upgrade_firmware || 'N/A'}</span>`;
+          rosEl.innerHTML = `<span class="text-emerald-600 font-bold">${data.ros_version}</span>`;
+          fetchDevices();
         } else {
           rosEl.innerHTML = `<span class="text-rose-500 font-semibold">Injoignable</span>`;
-          fwEl.innerText = '-';
+          fetchDevices();
         }
       } catch (e) {
         rosEl.innerHTML = `<span class="text-rose-500">Erreur</span>`;
@@ -141,20 +337,72 @@
     }
 
     function openDrawer(name, ip) {
-      if (!ip || ip === 'null') {
-        alert("Ce routeur n'a pas d'IP de management renseignée dans NetBox.");
-        return;
-      }
       activeDevice = { name, ip };
       document.getElementById('drawer-title').innerText = name;
       document.getElementById('drawer-ip').innerText = `IP: ${ip}`;
-      document.getElementById('console-output').innerText = `Session active : ${name} (${ip})\nEn attente d'instruction...`;
       document.getElementById('drawer').classList.remove('translate-x-full');
+      switchTab('provision');
     }
 
     function closeDrawer() {
       document.getElementById('drawer').classList.add('translate-x-full');
       activeDevice = null;
+    }
+
+    function switchTab(tab) {
+      ['provision', 'reports', 'cli'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        document.getElementById(`tab-btn-${t}`).className = "flex-1 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-900";
+      });
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-btn-${tab}`).className = "flex-1 py-3 border-b-2 border-brand-600 text-brand-600 font-bold";
+      
+      if (tab === 'reports') loadReports();
+    }
+
+    async function sendProvision() {
+      if (!activeDevice) return;
+      const script = document.getElementById('provision-script').value;
+      const resEl = document.getElementById('provision-result');
+      resEl.innerText = "Déploiement en cours via API REST v7...";
+
+      try {
+        const res = await fetch(`/api/devices/${activeDevice.ip}/provision`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ config_script: script, action_name: "manual_push" })
+        });
+        const data = await res.json();
+        resEl.innerText = data.success ? `[SUCCÈS] ${data.output}` : `[ÉCHEC] ${data.output}`;
+      } catch (e) {
+        resEl.innerText = `[ERREUR RESEAU] ${e.message}`;
+      }
+    }
+
+    async function loadReports() {
+      if (!activeDevice) return;
+      const container = document.getElementById('reports-list');
+      container.innerHTML = '<p class="text-slate-400 text-xs">Chargement...</p>';
+      
+      try {
+        const res = await fetch(`/api/devices/${activeDevice.ip}/reports`);
+        const reports = await res.json();
+        if (reports.length === 0) {
+          container.innerHTML = '<p class="text-slate-400 text-xs">Aucun rapport enregistré pour ce routeur.</p>';
+          return;
+        }
+        container.innerHTML = reports.map(r => `
+          <div class="p-3.5 rounded-xl border ${r.success ? 'border-emerald-200 bg-emerald-50/60' : 'border-rose-200 bg-rose-50/60'}">
+            <div class="flex justify-between items-center mb-1">
+              <span class="font-bold text-xs ${r.success ? 'text-emerald-700' : 'text-rose-700'}">${r.action}</span>
+              <span class="text-[10px] text-slate-500 mono">${r.date}</span>
+            </div>
+            <div class="text-[11px] mono text-slate-700 whitespace-pre-wrap">${r.output}</div>
+          </div>
+        `).join('');
+      } catch (e) {
+        container.innerHTML = `<p class="text-rose-500 text-xs">Erreur: ${e.message}</p>`;
+      }
     }
 
     async function handleExecute(e) {
@@ -165,7 +413,7 @@
       if (!cmd) return;
 
       const consoleEl = document.getElementById('console-output');
-      consoleEl.innerText += `\n\n> ${cmd}\nExécution en cours...`;
+      consoleEl.innerText += `\n> ${cmd}\nExécution...`;
       input.value = '';
 
       try {
@@ -175,32 +423,37 @@
           body: JSON.stringify({ command: cmd })
         });
         const result = await res.json();
-        consoleEl.innerText += result.success ? `\n[OK] ${result.output || 'Succès'}` : `\n[ERREUR] ${result.error}`;
-      } catch (err) {
-        consoleEl.innerText += `\n[ÉCHEC HTTP] ${err.message}`;
-      }
-      consoleEl.scrollTop = consoleEl.scrollHeight;
-    }
-
-    async function sendQuickAction(action) {
-      if (!activeDevice) return;
-      const consoleEl = document.getElementById('console-output');
-      consoleEl.innerText += `\n\n[ACTION] Déclenchement de '${action}'...`;
-
-      try {
-        const res = await fetch(`/api/devices/${activeDevice.ip}/action`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action })
-        });
-        const result = await res.json();
-        consoleEl.innerText += `\n${JSON.stringify(result, null, 2)}`;
+        consoleEl.innerText += result.success ? `\n[OK] ${result.output}` : `\n[ERREUR] ${result.error}`;
       } catch (err) {
         consoleEl.innerText += `\n[ÉCHEC] ${err.message}`;
       }
       consoleEl.scrollTop = consoleEl.scrollHeight;
     }
 
+    function openScriptGenerator() {
+      document.getElementById('modal-current-interval').innerText = currentInformInterval;
+      const script = `/system scheduler add name="upit-inform" interval=${currentInformInterval} on-event={
+  :local ser [/system routerboard get serial-number];
+  :local ver [/system resource get version];
+  :local cpu [/system resource get cpu-load];
+  :local up [/system resource get uptime];
+  /tool fetch url="https://mk01.upit.fr/api/heartbeat" http-method=post http-data="{\\"serial\\":\\"$ser\\",\\"ros_version\\":\\"$ver\\",\\"cpu_load\\":$cpu,\\"uptime\\":\\"$up\\"}" http-header-field="Content-Type: application/json" keep-result=no;
+}`;
+      document.getElementById('routeros-script-box').innerText = script;
+      document.getElementById('script-modal').classList.remove('hidden');
+    }
+
+    function closeScriptModal() {
+      document.getElementById('script-modal').classList.add('hidden');
+    }
+
+    function copyScript() {
+      const text = document.getElementById('routeros-script-box').innerText;
+      navigator.clipboard.writeText(text);
+      alert("Script RouterOS copié dans le presse-papiers !");
+    }
+
+    loadSettings();
     fetchDevices();
   </script>
 </body>
