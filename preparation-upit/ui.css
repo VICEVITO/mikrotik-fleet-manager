@@ -1,0 +1,58 @@
+:root { color-scheme: light; font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: #17243b; background: #f4f6f9; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+header { background: linear-gradient(110deg, #be123c, #e71946); color: white; }
+header > div { max-width: 76rem; margin: auto; padding: 1.15rem clamp(1rem, 4vw, 2rem); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+header a { color: inherit; font-weight: 650; }
+h1 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.7rem); }
+h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+main { max-width: 76rem; margin: auto; padding: 1.6rem clamp(1rem, 4vw, 2rem) 3rem; }
+section { background: white; border: 1px solid #dce4ef; border-radius: 1rem; box-shadow: 0 2px 6px #15223808; padding: clamp(1rem, 3vw, 1.5rem); margin-bottom: 1rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .85rem 1rem; }
+label { min-width: 0; display: grid; gap: .35rem; font-size: .9rem; font-weight: 650; }
+input, select, button { font: inherit; }
+input:not([type="checkbox"]), select { width: 100%; color: inherit; border: 1px solid #c5d1e1; border-radius: .55rem; background: white; padding: .6rem .7rem; }
+input[type="checkbox"] { accent-color: #be123c; }
+button { cursor: pointer; border: 1px solid transparent; border-radius: .55rem; padding: .6rem .85rem; background: #be123c; color: white; font-weight: 650; }
+button:disabled { opacity: .6; cursor: default; }
+.secondary { color: #243650; background: #edf2f7; border-color: #dce4ef; }
+.checks, .actions { display: flex; gap: .85rem 1.25rem; align-items: center; flex-wrap: wrap; margin-block: 1rem; }
+.checks label:has(input[type="checkbox"]) { display: flex; align-items: center; }
+.group-card { min-width: 0; border: 1px solid #dce4ef; border-radius: .75rem; padding: .9rem; margin: 0 0 .85rem; }
+.group-card legend { font-weight: 750; padding: 0 .35rem; }
+.group-section, .inventory-fields { margin-top: .9rem; }
+.group-section > div { min-width: 0; }
+.group-section h3 { margin: 0 0 .5rem; font-size: .95rem; }
+.resource-row { display: flex; align-items: end; flex-wrap: wrap; gap: .4rem; margin-bottom: .55rem; }
+.resource-row label { flex: 1 1 8rem; }
+.muted, #client-info { color: #475569; font-size: .85rem; }
+.inventory-list { list-style: none; padding: 0; margin: 0; }
+.inventory-list li { display: grid; gap: .2rem; padding: .55rem 0; border-bottom: 1px solid #e8edf4; overflow-wrap: anywhere; }
+.inventory-list li span { color: #475569; font-size: .85rem; }
+.inventory-search { max-width: 34rem; }
+.inventory-catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.inventory-category { min-width: 0; border-top: 1px solid #dce4ef; }
+.inventory-category h3 { font-size: .95rem; margin: .75rem 0 .25rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, .52fr); gap: 1rem; align-items: start; }
+.preview-column { min-width: 0; }
+.embedded-title { display: none; }
+.embedded body > header { display: none; }
+.embedded main { padding-inline: 1.5rem; }
+.embedded .embedded-title { display: block; margin-bottom: 1rem; }
+#preview-note { color: #475569; font-size: .85rem; }
+.service-tree, .service-tree ul { list-style: none; padding-inline-start: .85rem; margin-block: .4rem; }
+.service-tree { padding-inline-start: 0; }
+.service-tree ul { border-inline-start: 1px solid #d5deeb; }
+.service-tree li { margin-block: .4rem; overflow-wrap: anywhere; }
+.tree-name { display: inline-block; max-width: 100%; padding: .2rem .4rem; border-radius: .35rem; font-size: .86rem; font-weight: 650; }
+.tree-client { color: #9f1239; background: #fff1f2; }
+.tree-site { color: #1e40af; background: #eff6ff; }
+.tree-group { color: #5b21b6; background: #f5f3ff; }
+.tree-access { color: #115e59; background: #f0fdfa; }
+.tree-router { color: #334155; background: #f1f5f9; }
+#status[data-error] { color: #a31135; }
+@media (max-width: 780px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .embedded main { padding-inline: .8rem; }
+}

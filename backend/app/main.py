@@ -393,3 +393,7 @@ async def execute_command(ip: str, payload: CommandExecution):
             return {"success": True, "output": "Commande envoyée."}
         except Exception as exc:
             return {"success": False, "error": str(exc)}
+
+
+from app import archive_routes  # noqa: E402,F401
+from app import lab_routes  # noqa: E402,F401

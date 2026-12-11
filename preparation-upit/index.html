@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Préparation réseau · UP IT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./ui.css">
+  <script defer src="./ui.js"></script>
+</head>
+<body>
+  <header><div><h1>Préparation réseau</h1><a id="back" href="../" hidden>Retour au Manager</a></div></header>
+  <main>
+    <h1 class="embedded-title">Préparation réseau</h1>
+    <div class="workspace">
+    <form id="dossier">
+      <section>
+        <h2>Client et site</h2>
+        <label>Site<select name="site" required></select></label>
+        <p id="client-info"></p>
+      </section>
+      <section>
+        <h2>Groupes de liens Internet</h2>
+        <div id="groups"></div>
+        <button id="add-group" type="button" class="secondary">Ajouter un groupe</button>
+      </section>
+      <section>
+        <h2>LAN client et supervision</h2>
+        <div class="grid">
+          <label>Réseau LAN (CIDR)<input name="lan" placeholder="192.168.10.0/24" required></label>
+          <label>Première IP de la plage<input name="range_start" placeholder="192.168.10.10" required></label>
+          <label>Dernière IP de la plage<input name="range_end" placeholder="192.168.10.200" required></label>
+          <label>Préfixe de supervision<select name="supervision_prefix" required></select></label>
+        </div>
+      </section>
+      <div class="actions"><button type="submit">Créer le dossier</button><span id="status" role="status"></span></div>
+    </form>
+    <aside class="preview-column">
+      <section aria-labelledby="preview-title">
+        <h2 id="preview-title">Arborescence des services</h2>
+        <p id="preview-note">Les identifiants sont attribués lors de la création des ressources.</p>
+        <div id="preview"></div>
+      </section>
+      <div id="result" hidden></div>
+    </aside>
+    </div>
+  </main>
+  <template id="group-template">
+    <fieldset class="group-card">
+      <legend>Groupe de liens</legend>
+      <label>Groupe LINK<select data-resource="groups" required></select></label>
+      <div class="grid group-section">
+        <div>
+          <h3>Routeurs</h3>
+          <div data-routers></div>
+          <button type="button" class="secondary" data-add-router>Ajouter un routeur</button>
+        </div>
+        <div>
+          <h3>Accès Internet</h3>
+          <div data-access></div>
+          <button type="button" class="secondary" data-add-access>Ajouter un accès</button>
+        </div>
+      </div>
+      <div class="checks">
+        <label><input data-vrrp type="checkbox"> Activer le VRRP</label>
+        <label><input data-public type="checkbox"> Router un pool public supplémentaire</label>
+        <label data-public-field hidden>Préfixe du pool public supplémentaire<select data-public-prefix></select></label>
+      </div>
+      <div data-vrrp-fields hidden>
+        <label>Routeur primaire<select data-primary></select></label>
+        <p class="muted">Réservation du pool VRRP en /30. Les autres routeurs seront en secours.</p>
+      </div>
+      <button type="button" class="secondary" data-remove-group>Retirer le groupe</button>
+    </fieldset>
+  </template>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventaire réseau · UP IT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../ui.css">
+  <script defer src="../inventory.js"></script>
+</head>
+<body>
+  <header><div><h1>Inventaire réseau</h1><a href="../">Ouvrir Préparation</a></div></header>
+  <main>
+    <h1 class="embedded-title">Inventaire réseau</h1>
+    <div class="workspace">
+      <form id="inventory-form">
+        <section>
+          <h2>Créer une ressource</h2>
+          <label>Ressource
+            <select name="resource">
+              <option value="site">Site</option>
+              <option value="group">Groupe de liens (LINK)</option>
+              <option value="access">Accès Internet</option>
+              <option value="router">Routeur</option>
+            </select>
+          </label>
+          <div class="grid inventory-fields">
+            <label data-fields="site">Nom du client<input name="client" list="known-clients" maxlength="120" required></label>
+            <label data-fields="site">SIREN<input name="siren" pattern="[0-9 ]{9,16}" inputmode="numeric" maxlength="16" required></label>
+            <label data-fields="site">Nom du site<input name="site" maxlength="120" required></label>
+            <label data-fields="access" hidden>Type d’accès
+              <select name="type" required>
+                <option>FTTH</option><option>FTTO</option><option>FTTE</option>
+                <option>FTTB</option><option>4G</option><option>5G</option>
+              </select>
+            </label>
+            <label data-fields="router" hidden>Numéro de série<input name="serial" maxlength="64" required></label>
+            <label data-fields="group access router" hidden>Libellé (facultatif)<input name="label" maxlength="120"></label>
+          </div>
+          <datalist id="known-clients"></datalist>
+          <div class="actions"><button type="submit">Enregistrer</button><span id="status" role="status"></span></div>
+        </section>
+      </form>
+      <section>
+        <h2 id="inventory-heading">Sites</h2>
+        <ul id="inventory-list" class="inventory-list"></ul>
+      </section>
+    </div>
+    <section aria-labelledby="catalog-heading">
+      <h2 id="catalog-heading">Toutes les ressources</h2>
+      <label class="inventory-search">Rechercher dans l’inventaire
+        <input id="inventory-search" type="search" placeholder="Identifiant, site, SIREN, numéro de série…">
+      </label>
+      <p id="inventory-count" class="muted" role="status"></p>
+      <div id="inventory-catalog" class="inventory-catalog"></div>
+    </section>
+  </main>
+</body>
+</html>
